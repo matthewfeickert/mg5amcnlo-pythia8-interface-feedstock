@@ -16,8 +16,6 @@ build:
   number: 3
   skip:
     - win
-    # PY8_parallelization is broken on osx-64
-    - osx and x86_64
   script:
     # Manually compile MG5aMC_PY8_interface.cc instead of using compile.py
     - $CXX ./MG5aMC_PY8_interface.cc -o MG5aMC_PY8_interface $CXXFLAGS $(pythia8-config --cxxflags) $LDFLAGS $(pythia8-config --ldflags) -lHepMC
@@ -80,7 +78,8 @@ tests:
       # Download NNPDF23_lo_as_0130_qed in advance to avoid long output in CI logs
       # Somehow downloading in advance causes a compilation error on x86 Linux only in CI
       - lhapdf install NNPDF23_lo_as_0130_qed &> download_log.txt
-      - mg5_aMC pythia8_test.mg5
+      # DEBUG: Show the Pythia8 shower logs if the shower fails
+      - mg5_aMC pythia8_test.mg5 || { find PYTHIA8_INTERFACE_MG5_RUN -name PY8_log.txt -exec sh -c 'echo "== $1"; cat "$1"' _ {} \; ; exit 1; }
 
 about:
   # modified University of Illinois/NCSA license
